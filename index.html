@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Palette Pals — A Soft Color Tool</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='30' cy='40' r='18' fill='%23ffb3c1'/%3E%3Ccircle cx='62' cy='32' r='15' fill='%23a0c4ff'/%3E%3Ccircle cx='52' cy='65' r='20' fill='%23bdb2ff'/%3E%3Ccircle cx='75' cy='60' r='12' fill='%23ffd6a5'/%3E%3C/svg%3E" />
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-1: #fff1f5;
+    --bg-2: #f5e8ff;
+    --bg-3: #e8f4ff;
+    --ink: #4a3f55;
+    --ink-soft: #7a6e85;
+    --card: rgba(255, 255, 255, 0.72);
+    --card-border: rgba(255, 255, 255, 0.9);
+    --accent: #ff8fa3;
+    --accent-2: #a0c4ff;
+    --shadow: 0 12px 30px rgba(120, 90, 140, 0.12);
+    --radius-lg: 28px;
+    --radius-md: 18px;
+    --radius-sm: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 20% 10%, #ffd6e0 0%, transparent 45%),
+      radial-gradient(circle at 80% 20%, #d6e4ff 0%, transparent 45%),
+      radial-gradient(circle at 50% 90%, #e3d6ff 0%, transparent 45%),
+      linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3));
+    background-attachment: fixed;
+  }
+
+  .app {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 36px 24px 80px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    padding: 8px 18px 8px 10px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+  }
+
+  .logo-blobs {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .logo-blobs span {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    margin-left: -6px;
+    border: 2px solid white;
+  }
+  .logo-blobs span:first-child { margin-left: 0; }
+
+  .logo-text {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin: 18px 0 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .subtitle {
+    color: var(--ink-soft);
+    font-size: 1.05rem;
+    margin: 0 auto;
+    max-width: 540px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin: 28px auto 24px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    padding: 6px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+    width: fit-content;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    border: 0;
+    background: transparent;
+    color: var(--ink-soft);
+    font: inherit;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .tab:hover { color: var(--ink); }
+
+  .tab.active {
+    background: linear-gradient(135deg, #ffb3c1, #bdb2ff);
+    color: white;
+    box-shadow: 0 6px 16px rgba(189, 178, 255, 0.45);
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+    display: none;
+    animation: fadeIn 0.4s ease both;
+  }
+
+  .panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .picker-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 28px;
+  }
+
+  @media (max-width: 720px) {
+    .picker-grid { grid-template-columns: 1fr; }
+  }
+
+  .picker-preview {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-md);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6), 0 14px 30px rgba(120, 90, 140, 0.18);
+    transition: background 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .picker-preview::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.35), transparent 50%);
+    pointer-events: none;
+  }
+
+  .picker-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .input-row label {
+    flex: 0 0 70px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+
+  .swatch-input {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    background: transparent;
+    box-shadow: 0 4px 12px rgba(120, 90, 140, 0.18);
+  }
+  .swatch-input::-webkit-color-swatch-wrapper { padding: 0; }
+  .swatch-input::-webkit-color-swatch { border: none; border-radius: var(--radius-sm); }
+  .swatch-input::-moz-color-swatch { border: none; border-radius: var(--radius-sm); }
+
+  .text-input {
+    flex: 1;
+    border: 1px solid rgba(122, 110, 133, 0.18);
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font: inherit;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    color: var(--ink);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .text-input:focus {
+    outline: none;
+    border-color: #c9b6ff;
+    box-shadow: 0 0 0 4px rgba(189, 178, 255, 0.2);
+  }
+
+  .copy-btn {
+    border: 0;
+    background: linear-gradient(135deg, #a0c4ff, #bdb2ff);
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+    box-shadow: 0 6px 14px rgba(160, 196, 255, 0.45);
+  }
+  .copy-btn:hover { transform: translateY(-1px); }
+  .copy-btn:active { transform: translateY(0); }
+
+  .values-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .value-card {
+    background: rgba(255,255,255,0.55);
+    border: 1px solid rgba(255,255,255,0.7);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.2s ease;
+  }
+  .value-card:hover {
+    transform: translateY(-1px);
+    background: rgba(255,255,255,0.8);
+  }
+  .value-card .label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+  .value-card .value {
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    font-weight: 600;
+    color: var(--ink);
+    margin-top: 2px;
+    font-size: 0.95rem;
+    word-break: break-all;
+  }
+
+  .palette-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  .pill-select {
+    background: rgba(255,255,255,0.7);
+    border: 1px solid rgba(255,255,255,0.9);
+    border-radius: 999px;
+    padding: 10px 16px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .primary-btn {
+    border: 0;
+    background: linear-gradient(135deg, #ffb3c1, #bdb2ff);
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    padding: 12px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(189, 178, 255, 0.45);
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .primary-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(189, 178, 255, 0.55); }
+  .primary-btn:active { transform: translateY(0); }
+
+  .palette {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 600px) {
+    .palette { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .swatch {
+    aspect-ratio: 3 / 4;
+    border-radius: var(--radius-md);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 10px 20px rgba(120, 90, 140, 0.14);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
+  }
+  .swatch::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 25% 20%, rgba(255,255,255,0.4), transparent 50%);
+    pointer-events: none;
+  }
+  .swatch:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(120, 90, 140, 0.2); }
+
+  .swatch .hex {
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    font-weight: 600;
+    background: rgba(255,255,255,0.85);
+    color: var(--ink);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    align-self: flex-start;
+    backdrop-filter: blur(6px);
+  }
+
+  .swatch .lock {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+    border: 0;
+    backdrop-filter: blur(6px);
+  }
+  .swatch .lock:hover { transform: scale(1.08); }
+  .swatch .lock svg { width: 14px; height: 14px; color: var(--ink-soft); }
+  .swatch.locked .lock svg { color: var(--accent); }
+
+  .palette-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .ghost-btn {
+    border: 1px solid rgba(122, 110, 133, 0.2);
+    background: rgba(255,255,255,0.5);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .ghost-btn:hover { background: rgba(255,255,255,0.85); }
+
+  .gradient-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 720px) {
+    .gradient-grid { grid-template-columns: 1fr; }
+  }
+
+  .gradient-preview {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-md);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6), 0 14px 30px rgba(120, 90, 140, 0.18);
+  }
+
+  .gradient-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .stops {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .stop-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .stop-row .swatch-input { width: 44px; height: 44px; }
+
+  .remove-stop {
+    border: 0;
+    background: rgba(255, 143, 163, 0.15);
+    color: var(--accent);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background 0.15s ease;
+  }
+  .remove-stop:hover { background: rgba(255, 143, 163, 0.3); }
+
+  .css-output {
+    background: rgba(74, 63, 85, 0.06);
+    border: 1px solid rgba(122, 110, 133, 0.15);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    font-size: 0.85rem;
+    color: var(--ink);
+    word-break: break-all;
+    line-height: 1.6;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(74, 63, 85, 0.92);
+    color: white;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(74, 63, 85, 0.3);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 40px;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+  footer a { color: var(--ink); text-decoration: none; border-bottom: 1px dashed var(--ink-soft); }
+
+  .hint {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  kbd {
+    background: rgba(255,255,255,0.7);
+    border: 1px solid rgba(122, 110, 133, 0.2);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    font-size: 0.78rem;
+    color: var(--ink);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">
+      <span class="logo-blobs">
+        <span style="background:#ffb3c1"></span>
+        <span style="background:#a0c4ff"></span>
+        <span style="background:#bdb2ff"></span>
+        <span style="background:#ffd6a5"></span>
+      </span>
+      <span class="logo-text">Palette Pals</span>
+    </div>
+    <h1>Friendly colors, made easy.</h1>
+    <p class="subtitle">A soft little tool to pick colors, generate palettes, and craft buttery smooth gradients.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="picker" role="tab">🎨 Picker</button>
+    <button class="tab" data-tab="palette" role="tab">🌈 Palette</button>
+    <button class="tab" data-tab="gradient" role="tab">✨ Gradient</button>
+  </nav>
+
+  <section id="picker" class="panel active" role="tabpanel">
+    <div class="picker-grid">
+      <div class="picker-preview" id="pickerPreview"></div>
+      <div class="picker-controls">
+        <div class="input-row">
+          <label for="pickerColor">Color</label>
+          <input type="color" id="pickerColor" class="swatch-input" value="#ffb3c1" />
+          <input type="text" id="pickerHex" class="text-input" value="#FFB3C1" maxlength="7" spellcheck="false" />
+        </div>
+        <div class="values-grid">
+          <div class="value-card" data-format="hex">
+            <div class="label">HEX</div>
+            <div class="value" id="valHex">#FFB3C1</div>
+          </div>
+          <div class="value-card" data-format="rgb">
+            <div class="label">RGB</div>
+            <div class="value" id="valRgb">rgb(255, 179, 193)</div>
+          </div>
+          <div class="value-card" data-format="hsl">
+            <div class="label">HSL</div>
+            <div class="value" id="valHsl">hsl(351, 100%, 85%)</div>
+          </div>
+          <div class="value-card" data-format="cmyk">
+            <div class="label">CMYK</div>
+            <div class="value" id="valCmyk">cmyk(0%, 30%, 24%, 0%)</div>
+          </div>
+        </div>
+        <p class="hint">Tap any value to copy. Try typing a hex into the field too.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="palette" class="panel" role="tabpanel">
+    <div class="palette-controls">
+      <select id="harmony" class="pill-select" aria-label="Harmony type">
+        <option value="random">🎲 Random soft</option>
+        <option value="analogous">🌸 Analogous</option>
+        <option value="complementary">💫 Complementary</option>
+        <option value="triadic">🔺 Triadic</option>
+        <option value="monochrome">🌙 Monochrome</option>
+        <option value="pastel">🍡 Pastel dream</option>
+      </select>
+      <button class="primary-btn" id="generateBtn">
+        <span>✨ Generate</span>
+      </button>
+      <span class="hint">Press <kbd>Space</kbd> to shuffle · click a swatch to copy · 🔒 to lock</span>
+    </div>
+    <div class="palette" id="paletteGrid"></div>
+    <div class="palette-actions">
+      <button class="ghost-btn" id="exportCss">Copy as CSS</button>
+      <button class="ghost-btn" id="exportJson">Copy as JSON</button>
+      <button class="ghost-btn" id="exportTailwind">Copy Tailwind config</button>
+    </div>
+  </section>
+
+  <section id="gradient" class="panel" role="tabpanel">
+    <div class="gradient-grid">
+      <div class="gradient-preview" id="gradientPreview"></div>
+      <div class="gradient-controls">
+        <div class="input-row">
+          <label for="gradientType">Type</label>
+          <select id="gradientType" class="pill-select" style="flex:1">
+            <option value="linear">Linear</option>
+            <option value="radial">Radial</option>
+            <option value="conic">Conic</option>
+          </select>
+        </div>
+        <div class="input-row" id="angleRow">
+          <label for="gradientAngle">Angle</label>
+          <input type="range" id="gradientAngle" min="0" max="360" value="135" style="flex:1" />
+          <span id="angleValue" style="min-width: 50px; text-align:right; font-weight:600;">135°</span>
+        </div>
+        <div class="stops" id="stopsList"></div>
+        <button class="ghost-btn" id="addStopBtn">+ Add stop</button>
+        <div>
+          <div class="label" style="font-size:0.72rem; font-weight:700; letter-spacing:1px; color:var(--ink-soft); text-transform:uppercase; margin-bottom:6px;">CSS</div>
+          <div class="css-output" id="cssOutput"></div>
+        </div>
+        <button class="primary-btn" id="copyCssBtn" style="align-self:flex-start;">Copy CSS</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Made with 🍭 by Palette Pals · <a href="#" id="randomFunFact">tell me a color fact</a></p>
+  </footer>
+</div>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+  const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+
+  function hexToRgb(hex) {
+    const v = hex.replace('#', '');
+    const full = v.length === 3 ? v.split('').map(c => c + c).join('') : v;
+    const num = parseInt(full, 16);
+    return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+  }
+
+  function rgbToHex(r, g, b) {
+    const toHex = n => clamp(Math.round(n), 0, 255).toString(16).padStart(2, '0');
+    return '#' + toHex(r) + toHex(g) + toHex(b);
+  }
+
+  function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h = 0, s = 0;
+    const l = (max + min) / 2;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+        case g: h = (b - r) / d + 2; break;
+        case b: h = (r - g) / d + 4; break;
+      }
+      h *= 60;
+    }
+    return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
+  }
+
+  function hslToRgb(h, s, l) {
+    h /= 360; s /= 100; l /= 100;
+    if (s === 0) {
+      const v = Math.round(l * 255);
+      return { r: v, g: v, b: v };
+    }
+    const hue2rgb = (p, q, t) => {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    };
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    return {
+      r: Math.round(hue2rgb(p, q, h + 1 / 3) * 255),
+      g: Math.round(hue2rgb(p, q, h) * 255),
+      b: Math.round(hue2rgb(p, q, h - 1 / 3) * 255),
+    };
+  }
+
+  function rgbToCmyk(r, g, b) {
+    if (r === 0 && g === 0 && b === 0) return { c: 0, m: 0, y: 0, k: 100 };
+    const rN = r / 255, gN = g / 255, bN = b / 255;
+    const k = 1 - Math.max(rN, gN, bN);
+    const c = (1 - rN - k) / (1 - k);
+    const m = (1 - gN - k) / (1 - k);
+    const y = (1 - bN - k) / (1 - k);
+    return {
+      c: Math.round(c * 100),
+      m: Math.round(m * 100),
+      y: Math.round(y * 100),
+      k: Math.round(k * 100),
+    };
+  }
+
+  function isValidHex(value) {
+    return /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value);
+  }
+
+  function normalizeHex(value) {
+    let v = value.startsWith('#') ? value : '#' + value;
+    if (v.length === 4) {
+      v = '#' + v.slice(1).split('').map(c => c + c).join('');
+    }
+    return v.toUpperCase();
+  }
+
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.panel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+
+  async function copyText(text, label = 'Copied!') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(label);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(label);
+    }
+  }
+
+  const pickerColor = document.getElementById('pickerColor');
+  const pickerHex = document.getElementById('pickerHex');
+  const pickerPreview = document.getElementById('pickerPreview');
+  const valHex = document.getElementById('valHex');
+  const valRgb = document.getElementById('valRgb');
+  const valHsl = document.getElementById('valHsl');
+  const valCmyk = document.getElementById('valCmyk');
+
+  function updatePicker(hex) {
+    const norm = normalizeHex(hex);
+    pickerColor.value = norm.toLowerCase();
+    pickerHex.value = norm;
+    pickerPreview.style.background = norm;
+    const { r, g, b } = hexToRgb(norm);
+    const { h, s, l } = rgbToHsl(r, g, b);
+    const cmyk = rgbToCmyk(r, g, b);
+    valHex.textContent = norm;
+    valRgb.textContent = `rgb(${r}, ${g}, ${b})`;
+    valHsl.textContent = `hsl(${h}, ${s}%, ${l}%)`;
+    valCmyk.textContent = `cmyk(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)`;
+  }
+
+  pickerColor.addEventListener('input', e => updatePicker(e.target.value));
+  pickerHex.addEventListener('input', e => {
+    if (isValidHex(e.target.value)) updatePicker(e.target.value);
+  });
+  document.querySelectorAll('.value-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const value = card.querySelector('.value').textContent;
+      copyText(value);
+    });
+  });
+
+  updatePicker('#FFB3C1');
+
+  const harmonySelect = document.getElementById('harmony');
+  const generateBtn = document.getElementById('generateBtn');
+  const paletteGrid = document.getElementById('paletteGrid');
+
+  let palette = [
+    { hex: '#FFB3C1', locked: false },
+    { hex: '#FFD6A5', locked: false },
+    { hex: '#FDFFB6', locked: false },
+    { hex: '#CAFFBF', locked: false },
+    { hex: '#A0C4FF', locked: false },
+  ];
+
+  function randomPastelHex() {
+    const h = Math.floor(Math.random() * 360);
+    const s = 55 + Math.random() * 25;
+    const l = 75 + Math.random() * 12;
+    const { r, g, b } = hslToRgb(h, s, l);
+    return rgbToHex(r, g, b).toUpperCase();
+  }
+
+  function generatePalette(mode) {
+    if (mode === 'random' || mode === 'pastel') {
+      return palette.map(p => p.locked ? p : { hex: randomPastelHex(), locked: false });
+    }
+
+    const baseHex = palette.find(p => p.locked)?.hex || randomPastelHex();
+    const { r, g, b } = hexToRgb(baseHex);
+    const { h: baseH, s: baseS, l: baseL } = rgbToHsl(r, g, b);
+
+    const pickHex = (h, s, l) => {
+      const { r: rr, g: gg, b: bb } = hslToRgb((h + 360) % 360, clamp(s, 20, 95), clamp(l, 25, 92));
+      return rgbToHex(rr, gg, bb).toUpperCase();
+    };
+
+    let hexes = [];
+    switch (mode) {
+      case 'analogous':
+        hexes = [-30, -15, 0, 15, 30].map(o => pickHex(baseH + o, baseS, baseL));
+        break;
+      case 'complementary':
+        hexes = [
+          pickHex(baseH, baseS, baseL),
+          pickHex(baseH, baseS - 15, baseL + 8),
+          pickHex(baseH, baseS - 25, baseL + 14),
+          pickHex(baseH + 180, baseS - 10, baseL + 4),
+          pickHex(baseH + 180, baseS, baseL),
+        ];
+        break;
+      case 'triadic':
+        hexes = [
+          pickHex(baseH, baseS, baseL),
+          pickHex(baseH, baseS - 20, baseL + 10),
+          pickHex(baseH + 120, baseS, baseL),
+          pickHex(baseH + 240, baseS, baseL),
+          pickHex(baseH + 240, baseS - 20, baseL + 10),
+        ];
+        break;
+      case 'monochrome':
+        hexes = [60, 75, 80, 85, 92].map(l => pickHex(baseH, baseS, l));
+        break;
+      default:
+        hexes = palette.map(() => randomPastelHex());
+    }
+
+    return palette.map((p, i) => p.locked ? p : { hex: hexes[i] || randomPastelHex(), locked: false });
+  }
+
+  function renderPalette() {
+    paletteGrid.innerHTML = '';
+    palette.forEach((swatch, i) => {
+      const div = document.createElement('div');
+      div.className = 'swatch' + (swatch.locked ? ' locked' : '');
+      div.style.background = swatch.hex;
+      div.innerHTML = `
+        <button class="lock" aria-label="${swatch.locked ? 'Unlock' : 'Lock'}">
+          ${swatch.locked
+            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+            : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/></svg>'}
+        </button>
+        <span class="hex">${swatch.hex}</span>
+      `;
+      div.addEventListener('click', e => {
+        if (e.target.closest('.lock')) return;
+        copyText(swatch.hex);
+      });
+      div.querySelector('.lock').addEventListener('click', e => {
+        e.stopPropagation();
+        palette[i].locked = !palette[i].locked;
+        renderPalette();
+      });
+      paletteGrid.appendChild(div);
+    });
+  }
+
+  generateBtn.addEventListener('click', () => {
+    palette = generatePalette(harmonySelect.value);
+    renderPalette();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' && document.getElementById('palette').classList.contains('active')) {
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      e.preventDefault();
+      palette = generatePalette(harmonySelect.value);
+      renderPalette();
+    }
+  });
+
+  document.getElementById('exportCss').addEventListener('click', () => {
+    const css = ':root {\n' + palette.map((p, i) => `  --color-${i + 1}: ${p.hex};`).join('\n') + '\n}';
+    copyText(css, 'CSS variables copied!');
+  });
+  document.getElementById('exportJson').addEventListener('click', () => {
+    copyText(JSON.stringify(palette.map(p => p.hex), null, 2), 'JSON copied!');
+  });
+  document.getElementById('exportTailwind').addEventListener('click', () => {
+    const config = `colors: {\n${palette.map((p, i) => `  brand${i + 1}: '${p.hex}',`).join('\n')}\n}`;
+    copyText(config, 'Tailwind config copied!');
+  });
+
+  renderPalette();
+
+  const gradientType = document.getElementById('gradientType');
+  const gradientAngle = document.getElementById('gradientAngle');
+  const angleValue = document.getElementById('angleValue');
+  const angleRow = document.getElementById('angleRow');
+  const stopsList = document.getElementById('stopsList');
+  const addStopBtn = document.getElementById('addStopBtn');
+  const gradientPreview = document.getElementById('gradientPreview');
+  const cssOutput = document.getElementById('cssOutput');
+  const copyCssBtn = document.getElementById('copyCssBtn');
+
+  let stops = [
+    { color: '#FFB3C1', pos: 0 },
+    { color: '#A0C4FF', pos: 100 },
+  ];
+
+  function renderStops() {
+    stopsList.innerHTML = '';
+    stops.forEach((s, i) => {
+      const row = document.createElement('div');
+      row.className = 'stop-row';
+      const disabledAttr = stops.length <= 2 ? 'disabled style="opacity:0.3; cursor:not-allowed;"' : '';
+      row.innerHTML = `
+        <input type="color" class="swatch-input" value="${s.color}" data-i="${i}" />
+        <input type="number" class="text-input" min="0" max="100" value="${s.pos}" data-i="${i}" style="max-width:90px" />
+        <span style="color:var(--ink-soft); font-weight:600;">%</span>
+        <button class="remove-stop" data-i="${i}" aria-label="Remove stop" ${disabledAttr}>×</button>
+      `;
+      stopsList.appendChild(row);
+    });
+
+    stopsList.querySelectorAll('input[type="color"]').forEach(inp => {
+      inp.addEventListener('input', e => {
+        stops[+e.target.dataset.i].color = e.target.value.toUpperCase();
+        updateGradient();
+      });
+    });
+    stopsList.querySelectorAll('input[type="number"]').forEach(inp => {
+      inp.addEventListener('input', e => {
+        stops[+e.target.dataset.i].pos = clamp(parseInt(e.target.value) || 0, 0, 100);
+        updateGradient();
+      });
+    });
+    stopsList.querySelectorAll('.remove-stop').forEach(btn => {
+      btn.addEventListener('click', e => {
+        if (stops.length <= 2) return;
+        stops.splice(+e.target.dataset.i, 1);
+        renderStops();
+        updateGradient();
+      });
+    });
+  }
+
+  function buildGradient() {
+    const stopStr = stops
+      .slice()
+      .sort((a, b) => a.pos - b.pos)
+      .map(s => `${s.color} ${s.pos}%`)
+      .join(', ');
+    const t = gradientType.value;
+    if (t === 'linear') return `linear-gradient(${gradientAngle.value}deg, ${stopStr})`;
+    if (t === 'radial') return `radial-gradient(circle, ${stopStr})`;
+    return `conic-gradient(from ${gradientAngle.value}deg, ${stopStr})`;
+  }
+
+  function updateGradient() {
+    const css = buildGradient();
+    gradientPreview.style.background = css;
+    cssOutput.textContent = `background: ${css};`;
+    angleValue.textContent = gradientAngle.value + '°';
+    angleRow.style.display = gradientType.value === 'radial' ? 'none' : '';
+  }
+
+  gradientType.addEventListener('change', updateGradient);
+  gradientAngle.addEventListener('input', updateGradient);
+  addStopBtn.addEventListener('click', () => {
+    if (stops.length >= 6) return showToast('Six stops is plenty 💖');
+    const lastPos = stops[stops.length - 1].pos;
+    stops.push({ color: randomPastelHex(), pos: clamp(lastPos - 10, 10, 90) });
+    renderStops();
+    updateGradient();
+  });
+  copyCssBtn.addEventListener('click', () => {
+    copyText(`background: ${buildGradient()};`, 'CSS copied!');
+  });
+
+  renderStops();
+  updateGradient();
+
+  const facts = [
+    'Pink wasn\'t considered "feminine" until the 1940s — before that, it was a boy\'s color! 💖',
+    'The human eye can distinguish about 10 million different colors. 👀',
+    'Lavender was named after the plant, used in Roman baths over 2,000 years ago. 🌿',
+    'Peach is the only color named after a fruit *and* a state of mind. 🍑',
+    'Mint green was Tiffany & Co.\'s signature color before robin\'s eggs took over. 💎',
+    'Pastels became wildly popular in 18th-century French royal courts. 👑',
+    'Your favorite color says more about your mood than your personality. 🎨',
+  ];
+  document.getElementById('randomFunFact').addEventListener('click', e => {
+    e.preventDefault();
+    showToast(facts[Math.floor(Math.random() * facts.length)]);
+  });
+</script>
+</body>
+</html>
